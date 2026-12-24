@@ -11,6 +11,7 @@ import UsersPage from './pages/Users.jsx';
 import Inventory from './pages/Inventory.jsx';
 import Booking from './pages/Booking.jsx';
 import UpdateBanner from './components/UpdateBanner.jsx';
+import { NotificationSync } from './components/BookingNotifications.jsx';
 import TvBoard from './pages/TvBoard.jsx';
 
 function RequireAuth({ children, adminOnly, allowViewer }) {
@@ -47,6 +48,7 @@ export default function App() {
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <NotificationSync />
       <UpdateBanner />
     </ConfirmProvider>
   );

@@ -5,6 +5,8 @@ import { db, friendlyError } from './firebase.js';
 import { t } from './i18n-core.js';
 import { useAuth } from './auth.jsx';
 import { sortBookings, toMin } from './bookingTime.js';
+import { todayISO } from './dates.js';
+import { announceBooking } from './push.js';
 
 // Firestore layout:
 //   bookings/{id}  { patientName, phone, date, start, duration, doctorId, doctorName, treatment, note, status,
@@ -47,10 +49,18 @@ const firestoreStore = {
     (snap) => onData(snap.docs.map((d) => ({ id: d.id, ...d.data() }))),
     onError
   ),
-  create: (data) => addDoc(collection(db, 'bookings'), data),
+  create: async (data) => (await addDoc(collection(db, 'bookings'), data)).id,
   update: (id, changes) => updateDoc(doc(db, 'bookings', id), changes),
   remove: (id) => deleteDoc(doc(db, 'bookings', id)),
+  announce: announceBooking,
 };
+
+// What to tell the other phones about an edit: nothing for changes only the clinic sees, such as a note.
+function editKind(before, after) {
+  if (before.status === 'cancelled') return null;
+  if (['date', 'start', 'duration'].some((k) => before[k] !== after[k])) return 'moved';
+  return ['patientName', 'doctorId', 'treatment'].some((k) => (before[k] || '') !== after[k]) ? 'updated' : null;
+}
 
 // Where bookings are kept. Tests provide an in-memory store instead of the clinic's database.
 export const BookingStoreContext = createContext(firestoreStore);
@@ -95,7 +105,13 @@ export function useBookingActions() {
 
   const stamp = useCallback(() => ({ updatedAt: new Date().toISOString(), updatedBy: user?.name || '' }), [user]);
 
-  const saveBooking = useCallback((id, form) => {
+  // Phone notifications go out after the save and never hold it up. Past dates are just record keeping.
+  const announce = useCallback((kind, id, date) => {
+    if (kind && id && date >= todayISO()) store.announce?.(kind, id);
+  }, [store]);
+
+  // `before` is the booking being edited; leave it out for a new one.
+  const saveBooking = useCallback((before, form) => {
     const fields = {
       patientName: form.patientName.trim(),
       phone: form.phone.trim(),
@@ -109,12 +125,22 @@ export function useBookingActions() {
       note: form.note.trim(),
       ...stamp(),
     };
-    return attempt(() => (id
-      ? store.update(id, fields)
-      : store.create({ ...fields, status: 'scheduled', createdAt: fields.updatedAt, createdBy: user.name, createdById: user.id })));
-  }, [attempt, store, stamp, user]);
+    return attempt(async () => {
+      if (before) {
+        await store.update(before.id, fields);
+        announce(editKind(before, fields), before.id, fields.date);
+      } else {
+        const id = await store.create({ ...fields, status: 'scheduled', createdAt: fields.updatedAt, createdBy: user.name, createdById: user.id });
+        announce('new', id, fields.date);
+      }
+    });
+  }, [announce, attempt, store, stamp, user]);
 
-  const setBookingStatus = useCallback((id, status) => attempt(() => store.update(id, { status, ...stamp() })), [attempt, store, stamp]);
+  const setBookingStatus = useCallback((b, status) => attempt(async () => {
+    await store.update(b.id, { status, ...stamp() });
+    if (status === 'cancelled') announce('cancelled', b.id, b.date);
+    else if (b.status === 'cancelled') announce('restored', b.id, b.date);
+  }), [announce, attempt, store, stamp]);
   const markReminded = useCallback((id) => attempt(() => store.update(id, { remindedAt: new Date().toISOString(), remindedBy: user?.name || '' })), [attempt, store, user]);
   const deleteBooking = useCallback((id) => attempt(() => store.remove(id)), [attempt, store]);
 

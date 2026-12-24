@@ -1,0 +1,14 @@
+{
+  "name": "baruga-booking-push",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  "observability": {
+    "enabled": true
+  },
+  "vars": {
+    "PROJECT_ID": "patient-tracker-8a04c",
+    "ALLOWED_ORIGINS": "https://garlan730.github.io,http://localhost:5173",
+    "VAPID_SUBJECT": "https://garlan730.github.io/patient-tracker/",
+    "VAPID_PUBLIC_KEY": "BEjQiLsKMqZF6AQ25JLr99yHoj0bcIGZV0CPKecIiCH7mQMnT44WtaNCEoqjLw3BA4avd6VZVtPpAYAsD1FS1Lg"
+  }
+}

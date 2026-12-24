@@ -13,6 +13,7 @@ import {
 } from 'firebase/auth';
 import { collection, doc, onSnapshot, setDoc, updateDoc } from 'firebase/firestore';
 import { t } from './i18n-core.js';
+import { releaseDevice } from './push.js';
 import { USERNAME_PATTERN, auth, db, firebaseConfig, friendlyError, loginName, toLoginEmail } from './firebase.js';
 
 // Sign-in is Firebase Auth with a username (or email) + password; see toLoginEmail. Each person also needs a `users/{uid}` document
@@ -50,6 +51,7 @@ export function AuthProvider({ children }) {
               : t('This account has no access to the Patient Tracker yet. Ask an admin to add you.')
           );
           setProfile(null);
+          releaseDevice(); // no more booking notifications with patient names
           signOut(auth);
           return;
         }
@@ -85,7 +87,10 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
-  const logout = useCallback(() => signOut(auth), []);
+  const logout = useCallback(async () => {
+    await releaseDevice({ forget: false }).catch(() => {});
+    await signOut(auth);
+  }, []);
 
   const resetPassword = useCallback(async (email) => {
     try {

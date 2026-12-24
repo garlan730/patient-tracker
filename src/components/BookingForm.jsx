@@ -77,7 +77,7 @@ export default function BookingForm({ target, onClose, onSaved }) {
     setBusy(true);
     setError('');
     try {
-      await saveBooking(editing?.id, {
+      await saveBooking(editing, {
         ...form, doctorId, doctorName,
         treatment: form.treatment === OTHER ? form.otherTreatment : form.treatment,
       });

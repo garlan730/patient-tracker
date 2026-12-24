@@ -82,7 +82,7 @@ export default function BookingDetail({ booking: b, onClose, onEdit }) {
                 key={key}
                 type="button"
                 aria-pressed={active}
-                onClick={() => !active && attempt(() => setBookingStatus(b.id, key))}
+                onClick={() => !active && attempt(() => setBookingStatus(b, key))}
                 className={cx(
                   'flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium ring-1 ring-inset transition-colors',
                   active ? cx(s.chip, 'ring-2') : 'text-slate-600 ring-slate-200 hover:bg-slate-50'

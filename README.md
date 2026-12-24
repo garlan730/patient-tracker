@@ -54,6 +54,13 @@ Sign-in uses **Firebase Authentication** with a **username + password** and data
   Warns when the doctor is already booked. Status: Scheduled, Confirmed, Attended, No-show, Cancelled (hidden until
   switched on). A button opens WhatsApp with the reminder written; staff press send. Today's bookings show on the
   dashboard. Treatments and usual durations live in `src/lib/treatments.js`. Bookings aren't in **Download backup**.
+- **Booking notifications** — each person turns them on per device (bell on the booking page; iPhones need iOS 16.4+
+  and the home-screen app). A new, moved, changed or cancelled booking is sent to every other device that has them on,
+  with the patient's name. Signing out or being deactivated stops them. The app (`src/lib/push.js`, `public/sw.js`)
+  asks a small Cloudflare Worker (`worker/`) to send; it reads Firestore with the staff member's own sign-in, so
+  `firestore.rules` stay in charge. Its only secret is `VAPID_PRIVATE_KEY` (kept in Cloudflare and the git-ignored
+  `worker/.dev.vars`). Deploy from `worker/` with `npx wrangler deploy`, then put its address in
+  `src/lib/pushConfig.js`; while that is empty, notifications are switched off. Tests: `node --test worker/test/*.mjs`.
 - **Home-screen app** — installable on phones: Android shows an **Install app** button (sidebar and sign-in page);
   iPhone shows Share → Add to Home Screen steps. Opens full screen with the clinic icon. Settings in
   `public/manifest.webmanifest`, icons in `public/icons/`. Needs internet (no offline mode).

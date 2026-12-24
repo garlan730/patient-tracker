@@ -10,6 +10,7 @@ import { t } from '../lib/i18n.jsx';
 import { Agenda, EmptyDay, MonthGrid, TimeGrid, WeekStrip } from '../components/BookingCalendar.jsx';
 import BookingDetail from '../components/BookingDetail.jsx';
 import BookingForm from '../components/BookingForm.jsx';
+import BookingNotifications from '../components/BookingNotifications.jsx';
 import { Button, Card, PageHeader, Select, cx } from '../components/ui.jsx';
 
 const VIEWS = { week: 'Week', day: 'Day', month: 'Month' };
@@ -122,11 +123,19 @@ export default function Booking() {
 
   return (
     <>
-      <PageHeader
+      {phone ? (
+        <>
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900">{t('Patient Booking')}</h1>
+            <BookingNotifications />
+          </div>
+          <BookingNotifications nudge />
+        </>
+      ) : <PageHeader
         title={t('Patient Booking')}
-        description={phone ? null : view === 'month' ? t('Click a date to open that day, or a booking to see its details.') : t('Click an empty time to add a booking, or a booking to see its details.')}
-        actions={!phone && <Button onClick={() => create()}><CalendarPlus size={16} /> {t('New booking')}</Button>}
-      />
+        description={view === 'month' ? t('Click a date to open that day, or a booking to see its details.') : t('Click an empty time to add a booking, or a booking to see its details.')}
+        actions={<><BookingNotifications /><Button onClick={() => create()}><CalendarPlus size={16} /> {t('New booking')}</Button></>}
+      />}
 
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <div className="flex items-center gap-1">
