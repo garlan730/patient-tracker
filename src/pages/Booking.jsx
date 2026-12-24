@@ -17,7 +17,7 @@ const VIEWS = { week: 'Week', day: 'Day', month: 'Month' };
 const phoneQuery = typeof window !== 'undefined' ? window.matchMedia('(max-width: 767px)') : null;
 const onPhoneChange = (fn) => { phoneQuery.addEventListener('change', fn); return () => phoneQuery.removeEventListener('change', fn); };
 
-// Booking calendar. Tablets and computers open on the week grid; phones on one day with a week strip above it.
+// Booking calendar. Opens on the month; week and day are one tap away (phones have no week grid, only a week strip).
 // View, date, doctor and the open booking live in the address (?view=&date=&doctor=&open=).
 export default function Booking() {
   const { doctors } = useData();
@@ -31,7 +31,7 @@ export default function Booking() {
   const today = todayISO();
   const date = toDate(params.get('date')) ? params.get('date') : today;
   const doctor = params.get('doctor') || '';
-  const wanted = VIEWS[params.get('view')] ? params.get('view') : phone ? 'day' : 'week';
+  const wanted = VIEWS[params.get('view')] ? params.get('view') : 'month';
   const view = phone && wanted === 'week' ? 'day' : wanted;
 
   const patch = (changes) => {
@@ -147,7 +147,7 @@ export default function Booking() {
         <div className="ml-auto flex items-center gap-2">
           <div className="inline-flex rounded-lg bg-slate-200/70 p-1" role="group" aria-label={t('View')}>
             {Object.entries(VIEWS).filter(([k]) => !phone || k !== 'week').map(([k, label]) => (
-              <button key={k} type="button" aria-pressed={view === k} onClick={() => patch({ view: k === (phone ? 'day' : 'week') ? '' : k })} className={cx('rounded-md px-3 py-1.5 text-sm font-medium', view === k ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900')}>
+              <button key={k} type="button" aria-pressed={view === k} onClick={() => patch({ view: k === 'month' ? '' : k })} className={cx('rounded-md px-3 py-1.5 text-sm font-medium', view === k ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-600 hover:text-slate-900')}>
                 {t(label)}
               </button>
             ))}

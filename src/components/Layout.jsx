@@ -13,8 +13,8 @@ import InstallApp from './InstallApp.jsx';
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-  { to: '/tracker', label: 'Patient Tracker', icon: Table2 },
   { to: '/booking', label: 'Patient Booking', icon: CalendarDays },
+  { to: '/tracker', label: 'Patient Tracker', icon: Table2 },
   { to: '/inventory', label: 'Inventory', icon: Package },
   { to: '/doctors', label: 'Doctors', icon: Stethoscope },
   { to: '/users', label: 'Users', icon: Users, adminOnly: true },

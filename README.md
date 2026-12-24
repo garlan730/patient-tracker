@@ -49,8 +49,8 @@ Sign-in uses **Firebase Authentication** with a **username + password** and data
   count correction) with full history, and material requests that open WhatsApp with the request filled in.
   Requests are tracked Requested → Ordered → Received; marking Received adds the quantities to stock. Admins set
   up items and the WhatsApp number (bottom of Inventory → Stock).
-- **Patient Booking** — calendar by week, day (one column per doctor) or month; phones get a week strip and a day
-  list. Click an empty time to add a booking: patient, WhatsApp number, doctor, treatment, date, time, duration, note.
+- **Patient Booking** — calendar by month (what it opens on), week, or day (one column per doctor); phones get
+  month and day, each with a list. Click an empty time to add a booking: patient, WhatsApp number, doctor, treatment, date, time, duration, note.
   Warns when the doctor is already booked. Status: Scheduled, Confirmed, Attended, No-show, Cancelled (hidden until
   switched on). A button opens WhatsApp with the reminder written; staff press send. Today's bookings show on the
   dashboard. Treatments and usual durations live in `src/lib/treatments.js`. Bookings aren't in **Download backup**.
