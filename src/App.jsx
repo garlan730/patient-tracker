@@ -9,6 +9,7 @@ import Tracker from './pages/Tracker.jsx';
 import Doctors from './pages/Doctors.jsx';
 import UsersPage from './pages/Users.jsx';
 import Inventory from './pages/Inventory.jsx';
+import Booking from './pages/Booking.jsx';
 import UpdateBanner from './components/UpdateBanner.jsx';
 import TvBoard from './pages/TvBoard.jsx';
 
@@ -39,6 +40,7 @@ export default function App() {
         <Route element={<RequireAuth><Layout /></RequireAuth>}>
           <Route index element={<Dashboard />} />
           <Route path="tracker" element={<Tracker />} />
+          <Route path="booking" element={<Booking />} />
           <Route path="doctors" element={<Doctors />} />
           <Route path="inventory" element={<Inventory />} />
           <Route path="users" element={<RequireAuth adminOnly><UsersPage /></RequireAuth>} />

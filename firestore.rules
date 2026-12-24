@@ -100,6 +100,26 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ---- Booking calendar ----
+
+    // Admins and staff add and change bookings (who created one can't be changed); only admins delete.
+    // The clinic TV account can't read them: they hold patient names and phone numbers.
+    match /bookings/{bookingId} {
+      function validBooking() {
+        let b = request.resource.data;
+        return b.patientName is string && b.patientName.size() > 0 && b.patientName.size() <= 200
+          && b.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && b.start.matches('^[0-9]{2}:[0-9]{2}$')
+          && b.duration is number && b.duration > 0 && b.duration <= 1440
+          && b.status in ['scheduled', 'confirmed', 'arrived', 'no_show', 'cancelled'];
+      }
+      allow read: if isStaff();
+      allow create: if isStaff() && validBooking() && request.resource.data.createdById == request.auth.uid;
+      allow update: if isStaff() && validBooking()
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['createdAt', 'createdBy', 'createdById']);
+      allow delete: if isAdmin();
+    }
+
     // Lets the app load every patient's notes in one query (collection group).
     match /{path=**}/notes/{noteId} {
       allow read: if isStaff();

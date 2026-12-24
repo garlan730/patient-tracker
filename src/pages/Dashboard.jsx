@@ -12,6 +12,7 @@ import { useInventory } from '../lib/inventory.jsx';
 import { t } from '../lib/i18n.jsx';
 import { fmt } from '../lib/dates.js';
 import { Card, PageHeader, cx } from '../components/ui.jsx';
+import TodayBookings from '../components/TodayBookings.jsx';
 
 const BAR = '#507801'; // brand-700, the logo green
 const AXIS = { fontSize: 11, fill: '#64748b' };
@@ -112,6 +113,8 @@ export default function Dashboard() {
           <ArrowRight size={14} />
         </Link>
       )}
+
+      <TodayBookings />
 
       <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
         <Kpi icon={Users} label="Active patients" value={stats.total} to={trackerUrl()} />
