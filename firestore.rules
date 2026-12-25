@@ -24,12 +24,18 @@ service cloud.firestore {
       return isActive() && profile().role in ['admin', 'staff'];
     }
 
+    // The public booking page's login, used only by the sender (worker/). It may add bookings, see the doctor list
+    // and look up which phones to notify; it can't read patients, notes or bookings.
+    function isWebsite() {
+      return isActive() && profile().role == 'website';
+    }
+
     // Staff accounts. Everyone can read their own profile (the app needs it to know their role);
     // only admins can see the list or add/change users. Nobody deletes profiles from the app.
     match /users/{uid} {
       allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
       allow create, update: if isAdmin()
-        && request.resource.data.role in ['admin', 'staff', 'viewer']
+        && request.resource.data.role in ['admin', 'staff', 'viewer', 'website']
         && request.resource.data.active is bool;
       allow delete: if false;
     }
@@ -41,7 +47,7 @@ service cloud.firestore {
     }
 
     match /patients/{patientId} {
-      allow read: if isActive();
+      allow read: if isActive() && profile().role in ['admin', 'staff', 'viewer'];
       allow create, update: if isStaff()
         && request.resource.data.name is string
         && request.resource.data.program in ['tanam', 'internal'];
@@ -113,8 +119,20 @@ service cloud.firestore {
           && b.duration is number && b.duration > 0 && b.duration <= 1440
           && b.status in ['scheduled', 'confirmed', 'arrived', 'no_show', 'cancelled'];
       }
+      // From the public booking page: always a new, unconfirmed booking with only the usual fields, kept short.
+      function validWebsiteBooking() {
+        let b = request.resource.data;
+        return b.keys().hasOnly(['patientName', 'phone', 'date', 'start', 'duration', 'doctorId', 'doctorName', 'treatment', 'note',
+            'status', 'createdAt', 'createdBy', 'createdById', 'updatedAt', 'updatedBy'])
+          && b.status == 'scheduled' && b.createdBy == 'Website' && b.patientName.size() <= 80
+          && b.phone is string && b.phone.size() <= 20
+          && b.doctorName is string && b.doctorName.size() <= 100
+          && b.treatment is string && b.treatment.size() <= 100
+          && b.note is string && b.note.size() <= 200;
+      }
       allow read: if isStaff();
-      allow create: if isStaff() && validBooking() && request.resource.data.createdById == request.auth.uid;
+      allow create: if (isStaff() || (isWebsite() && validWebsiteBooking()))
+        && validBooking() && request.resource.data.createdById == request.auth.uid;
       allow update: if isStaff() && validBooking()
         && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['createdAt', 'createdBy', 'createdById']);
       allow delete: if isAdmin();
@@ -128,8 +146,8 @@ service cloud.firestore {
         let owner = get(/databases/$(database)/documents/users/$(resource.data.userId)).data;
         return owner.active == true && owner.role in ['admin', 'staff'];
       }
-      allow get: if isStaff() && ownerActive();
-      allow list: if isStaff();
+      allow get: if (isStaff() || isWebsite()) && ownerActive();
+      allow list: if isStaff() || isWebsite();
       allow create, update: if isStaff()
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.endpoint is string

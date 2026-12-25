@@ -59,6 +59,8 @@ export const ROLES = {
   staff: { get label() { return t('Staff'); }, get description() { return t('Track progress, add patients and notes'); } },
   // For the clinic TV: sees only the patient progress board, can't change anything.
   viewer: { get label() { return t('TV (view only)'); }, get description() { return t('Only shows the patient progress board on the clinic TV'); } },
+  // For the public booking page (worker/src/website.js). Nobody signs in to the app with it.
+  website: { get label() { return t('Website (bookings only)'); }, get description() { return t('Lets the booking page add bookings; can’t open this app'); } },
 };
 
 // Days since a patient's last step before the tracker flags them as waiting (amber) or overdue (red).

@@ -26,7 +26,7 @@ Sign-in uses **Firebase Authentication** with a **username + password** and data
 - **Passwords:** anyone can change their own (key icon next to Sign out). For a forgotten password, an admin
   uses **Users → Reset password**: delete the old login in the Firebase console, then set a new password in the app.
 - **Who can sign in:** a Firebase Auth account *and* an active `users/{uid}` document
-  (`name`, `email`, `role: admin|staff`, `active: true`). Admins add staff from the **Users** page.
+  (`name`, `email`, `role: admin|staff|viewer|website`, `active: true`). Admins add staff from the **Users** page.
 - **Security rules:** `firestore.rules`. After changing it, paste it into
   Firebase console → Firestore Database → **Rules** → **Publish**.
 - **Removing someone:** deactivate them on the Users page (blocks access immediately). Deleting the login
@@ -58,9 +58,18 @@ Sign-in uses **Firebase Authentication** with a **username + password** and data
   and the home-screen app). A new, moved, changed or cancelled booking is sent to every other device that has them on,
   with the patient's name. Signing out or being deactivated stops them. The app (`src/lib/push.js`, `public/sw.js`)
   asks a small Cloudflare Worker (`worker/`) to send; it reads Firestore with the staff member's own sign-in, so
-  `firestore.rules` stay in charge. Its only secret is `VAPID_PRIVATE_KEY` (kept in Cloudflare and the git-ignored
+  `firestore.rules` stay in charge. Its secret for this is `VAPID_PRIVATE_KEY` (kept in Cloudflare and the git-ignored
   `worker/.dev.vars`). Deploy from `worker/` with `npx wrangler deploy`, then put its address in
   `src/lib/pushConfig.js`; while that is empty, notifications are switched off. Tests: `node --test worker/test/*.mjs`.
+- **Bookings from the website** — booking.barugamedicalcenter.com (repo `baruga-website`, `src/booking/`) adds its bookings
+  to the calendar as **Scheduled**, created by "Website", and staff phones are notified. The page has no access to the
+  database: it posts to the Worker (`/website-booking`, `worker/src/website.js`), which checks every field, limits how
+  many come in, and saves with its own login. That login has the role **Website (bookings only)**: `firestore.rules` let
+  it add bookings and read the doctor list, not patients, notes or existing bookings.
+  Setup: publish `firestore.rules`; add a user with the username `website` and that role; from `worker/` run
+  `npx wrangler deploy` and `npx wrangler secret put WEBSITE_PASSWORD` (that user's password). To stop website
+  bookings, deactivate the user. Doctors are matched by the name in their photo's file name on the website ("arizal");
+  a doctor who isn't on the Doctors page still shows by name, without a column of their own.
 - **Home-screen app** — installable on phones: Android shows an **Install app** button (sidebar and sign-in page);
   iPhone shows Share → Add to Home Screen steps. Opens full screen with the clinic icon. Settings in
   `public/manifest.webmanifest`, icons in `public/icons/`. Needs internet (no offline mode).

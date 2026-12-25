@@ -44,10 +44,10 @@ export function AuthProvider({ children }) {
       doc(db, 'users', authUser.uid),
       (snap) => {
         const data = snap.exists() ? { id: snap.id, email: authUser.email, username: loginName(authUser.email), ...snap.data() } : null;
-        if (!data || !data.active) {
+        if (!data || !data.active || data.role === 'website') {
           setAuthError(
             data
-              ? t('Your account has been deactivated. Contact an admin.')
+              ? t(data.active ? 'This login is only for the booking page. Use your own account.' : 'Your account has been deactivated. Contact an admin.')
               : t('This account has no access to the Patient Tracker yet. Ask an admin to add you.')
           );
           setProfile(null);

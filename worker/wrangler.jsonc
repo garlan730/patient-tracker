@@ -5,8 +5,17 @@
   "observability": {
     "enabled": true
   },
+  // Bookings from the public booking page: 5 a minute per visitor, 20 a minute in total.
+  "ratelimits": [
+    { "name": "VISITOR_LIMIT", "namespace_id": "8101", "simple": { "limit": 5, "period": 60 } },
+    { "name": "TOTAL_LIMIT", "namespace_id": "8102", "simple": { "limit": 20, "period": 60 } }
+  ],
   "vars": {
     "PROJECT_ID": "patient-tracker-8a04c",
+    // The web app's public key (src/lib/firebase.js); firestore.rules decide what a login may do.
+    "FIREBASE_API_KEY": "AIzaSyDJj5YCiIbJjLo5NQsmJaLvMSJQRu88gjw",
+    "WEBSITE_USERNAME": "website",
+    "WEBSITE_ORIGINS": "https://booking.barugamedicalcenter.com",
     "ALLOWED_ORIGINS": "https://garlan730.github.io,http://localhost:5173",
     "VAPID_SUBJECT": "https://garlan730.github.io/patient-tracker/",
     "VAPID_PUBLIC_KEY": "BEjQiLsKMqZF6AQ25JLr99yHoj0bcIGZV0CPKecIiCH7mQMnT44WtaNCEoqjLw3BA4avd6VZVtPpAYAsD1FS1Lg"
